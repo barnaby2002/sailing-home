@@ -1,0 +1,141 @@
+function generate_printouts
+
+% Constants
+mu = 398600; % Earth's gravitational parameter (km^3/s^2)
+R_earth = 6378.1; % Earth's radius (km)
+day = 86400; % Seconds in a day
+year = 365.25 * day; % Seconds in a year
+len = 1 * year; % Simulation length
+
+% Initial osculating elements
+y0 = [-6045, -3490, 2500, -3.457, 6.618, 2.533]';
+[h0, e0, W0, i0, w0, T0] = coe_from_sv(y0(1:3), y0(4:6), mu);
+coe0 = [h0, e0, W0, i0, w0, T0];
+
+msat = 200; % Satellite mass (kg)
+JD0 = julian_date(0, 0); % Initial Julian date
+
+% Perturbation scenarios
+perturbation_labels = {
+    "Solar Radiation Only", "Zonal Harmonic J2 Only", "Atmospheric Drag Only", ...
+    "Lunar Gravity Only", "Solar Gravity Only", "All Perturbations"
+};
+perturbations = [
+    1 0 0 0 0; % Solar Radiation Only
+    0 1 0 0 0; % Zonal Harmonic J2 Only
+    0 0 1 0 0; % Atmospheric Drag Only
+    0 0 0 1 0; % Lunar Gravity Only
+    0 0 0 0 1; % Solar Gravity Only
+    1 1 1 1 1  % All Perturbations
+];
+
+% Preallocate arrays
+num_scenarios = size(perturbations, 1);
+times = cell(num_scenarios, 1);
+states = cell(num_scenarios, 1);
+
+% Run simulations for each perturbation scenario
+for i = 1:num_scenarios
+    [times{i}, states{i}] = coe_to_trajectory(coe0, msat, len, mu, JD0, "test", perturbations(i, :)', true);
+end
+
+% Pad arrays to match lengths
+[times, states] = pad_and_stack_arrays(times, states);
+
+% Compute COEs for each scenario
+coes = compute_coes(states, mu);
+
+% Generate plots for each scenario
+for i = 1:num_scenarios
+    generate_plots(times(i, :), coes(:, :, i), mu, msat, R_earth, perturbation_labels{i}, i);
+end
+
+disp("Simulations and plotting complete!");
+
+end
+
+function [padded_times, stacked_states] = pad_and_stack_arrays(times, states)
+    % Determine maximum length
+    max_len = max(cellfun(@length, times));
+
+    % Preallocate arrays
+    num_scenarios = numel(times);
+    padded_times = zeros(num_scenarios, max_len);
+    stacked_states = zeros(6, max_len, num_scenarios);
+
+    % Pad and stack arrays
+    for i = 1:num_scenarios
+        padded_times(i, 1:length(times{i})) = times{i};
+        stacked_states(:, 1:size(states{i}, 2), i) = states{i};
+    end
+end
+
+function coes = compute_coes(states, mu)
+    % Preallocate COE array
+    [~, max_len, num_scenarios] = size(states);
+    coes = zeros(6, max_len, num_scenarios);
+
+    % Compute COEs for each scenario
+    for i = 1:num_scenarios
+        position = states(1:3, :, i);
+        velocity = states(4:6, :, i);
+        [h, e, RA, incl, w, TA] = coe_from_sv(position, velocity, mu);
+        coes(:, :, i) = [h; e; RA; incl; w; TA];
+    end
+end
+
+function generate_plots(t, s, coes, mu, msat, R_earth, title_text, figure_num)
+    % Filter valid indices
+    valid = t ~= 0;
+    t = t(valid);
+    coes = coes(:, valid);
+
+    v = s(4:6, :, figure_num);
+
+    % Extract elements
+    h = coes(1, :); h0 = h(1);
+    e = coes(2, :); e0 = e(1);
+    RA = coes(3, :);RA0=RA(1);
+    incl = rad2deg(coes(4, :)); incl0=incl(1);
+    w = rad2deg(coes(5, :)); w0 = w(1);
+
+    % Derived parameters
+    perigee = h.^2 / mu .* (1 ./ (1 + e)) - R_earth;
+    apogee = h.^2 / mu .* (1 ./ (1 - e)) - R_earth;
+    a = 0.5 * (perigee + apogee + 2 * R_earth); a0=a(1);
+    period = 2 * pi / sqrt(mu) * a.^1.5;
+
+    kinetic   = 0.5 * msat * v^2;
+    potential = -mu * msat / r;
+    % total mechanical energy;
+    mech = kinetic + potential; mech0 = mech(1);
+
+    % Create figure
+    figure(figure_num);
+    set(gcf, 'PaperUnits', 'inches', 'PaperPosition', [0, 0, 8.5, 11]); % A4 Portrait
+    set(gcf, 'PaperPositionMode', 'auto');
+    
+    sgtitle(title_text);
+
+    % Subplots
+    subplot_titles = {
+        'Specific Angular Momentum (h)', 'Eccentricity (e)', 'Inclination (i)', ...
+        'Right Ascension of Ascending Node (Ω)', 'Argument of Periapsis (ω)', ...
+        'Semi-Major Axis (a)', 'Orbital Period (T)', 'Mechanical Energy (E)',
+    };
+    ylabels = {'Δh (km^2/s)', 'Δe', 'Δi (deg)', 'ΔΩ (deg)', 'Δω (deg)', 'Δa (km)', ...
+               'ΔT (s)', 'ΔEnergy (MJ)'};
+    data = {h, e, incl, RA, w, a, period, mech};%, perigee, apogee};
+    data0= {h0,e0,incl0,RA0,w0,a0,period0, mech0};%,perigee0,apogee0};
+
+    for j = 1:8
+        subplot(4, 2, j);
+        plot(t, data{j}-data0{j});
+        title(subplot_titles{j});
+        xlabel('Time (s)');
+        ylabel(ylabels{j});
+    end
+
+    print(gcf, '-dpdf', '-r300', 'figure.pdf'); % Save as PDF
+
+end

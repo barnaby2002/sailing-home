@@ -1,0 +1,16 @@
+function inShadow = inShadow(sunPos, satPos)
+% Returns 0 if the satallite is in shadow, 1 if not
+
+R_earth = 6378.1;
+
+theta = acos(dot(sunPos, satPos)/norm(sunPos)*norm(satPos));
+theta1 = acos(R_earth/norm(satPos));
+theta2 = acos(R_earth/norm(sunPos));
+
+if theta1+theta2<=theta
+    inShadow = 1; %change to 0
+else
+    inShadow = 1;
+end
+
+end

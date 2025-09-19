@@ -1,0 +1,38 @@
+function F_solar = radiation(~, pos, sunPos, Cr, As)
+% This function should work in metres and return acceleration in m/s^2
+% pos and sunPos are in km
+
+% Uses cannonball model - can implement an AoA later if needed
+
+v = ~inShadow(sunPos, pos);
+if v == true
+    F_solar = [0;0;0];
+    return
+end
+
+if size(pos)~=size(sunPos)
+    pos = pos';
+end
+
+S0 = 1.36e3; %solar radiation flux at earth orbit
+P_sr = 4.56e-6; % Solar Radiation Pressure
+
+% Calculate the magnitude of the radiation force
+F_solar = v * P_sr * Cr * As / 1000; % dividing by 1000 to convert to kN
+
+% sunDir is the vector pointing *from* the Sun *to* the spacecraft
+sunDir = ((pos-sunPos) / norm(pos-sunPos))';
+
+F_solar = F_solar * sunDir; % Scale by direction
+
+theta = pi/2; % since incidence angle is always 90deg in cannonball
+
+zeta = 1; rho = 1; %zeta = specular reflectivity factor, rho = reflectivity
+ef = 1; eb = 1; % e = emmissivity, f = front, b = back
+Bf = 1; Bb = 1; % B = non-Lambertian coefficients, f=front, b=back
+a1 = 0.5*(1+zeta*rho); a3 = 0.5*(1-zeta*rho);
+a2 = 0.5*(Bf*(1-zeta)*rho + (1-rho)*(ef*Bf - eb*Bb)/(ef+eb));
+
+F_normal   = 2 * S0 / 3e8 * As * cos(theta) * (a1 * cos(theta) + a2);
+F_parallel = -2* S0 / 3e8 * As * cos(theta) * a3 * sin(theta);
+% P_sr may need to be replaced with solar radiation flux

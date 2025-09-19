@@ -1,0 +1,21 @@
+-------------------------------------------
+Error in simulation: SMA=7000, Inc=0, A/m=1.00e-02
+Error message: Unrecognized function or variable 'R_earth'.
+  File: C:\Users\barna\OneDrive - University of Strathclyde\4th Year Project\Scripts\ObjectStudy.m Line: 160 Function: runSimulation
+  File: C:\Users\barna\OneDrive - University of Strathclyde\4th Year Project\Scripts\ObjectStudy.m Line: 75 Function: ObjectStudy
+-------------------------------------------
+
+-------------------------------------------
+Error in simulation: SMA=7000, Inc=0, A/m=1.00e-02
+Error message: Unrecognized function or variable 'r_vec'.
+  File: C:\Users\barna\OneDrive - University of Strathclyde\4th Year Project\Scripts\ObjectStudy.m Line: 124 Function: runSimulation
+  File: C:\Users\barna\OneDrive - University of Strathclyde\4th Year Project\Scripts\ObjectStudy.m Line: 75 Function: ObjectStudy
+-------------------------------------------
+
+-------------------------------------------
+Error in simulation: SMA=7000, Inc=0, A/m=1.00e-01
+Error message: Unrecognized function or variable 'r_vec'.
+  File: C:\Users\barna\OneDrive - University of Strathclyde\4th Year Project\Scripts\ObjectStudy.m Line: 124 Function: runSimulation
+  File: C:\Users\barna\OneDrive - University of Strathclyde\4th Year Project\Scripts\ObjectStudy.m Line: 75 Function: ObjectStudy
+-------------------------------------------
+
