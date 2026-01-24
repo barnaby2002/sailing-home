@@ -4,8 +4,8 @@
 
 = Literature Review
 
-#let earth = math.plus.circle
-#let sun = math.dot.circle
+#let earth = math.plus.o
+#let sun = math.dot.o
 #let moon = math.circle
 
 #add("NASA", "National Aeronautics and Space Administration")

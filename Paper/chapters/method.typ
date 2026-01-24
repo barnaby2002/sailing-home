@@ -1,12 +1,12 @@
-#import "@preview/cetz:0.3.4"
-#import "@preview/abbr:0.2.3": *
-#import "@preview/cetz-plot:0.1.0"
-#import "@preview/lilaq:0.1.0" as lq
-#import "@preview/muchpdf:0.1.1": muchpdf
+#import "@preview/cetz:0.4.2"
+#import "@preview/abbr:0.3.0": *
+#import "@preview/cetz-plot:0.1.3"
+#import "@preview/lilaq:0.5.0" as lq
+#import "@preview/muchpdf:0.1.2": muchpdf
 #import "@preview/fancy-units:0.1.1": qty, unit, num
 
-#let sun = math.dot.circle
-#let earth = math.plus.circle
+#let sun = math.dot.o
+#let earth = math.plus.o
 #let moon = math.circle
 
 = Methodology
@@ -90,7 +90,7 @@ $ M_sun &= 357.529 + 35999.0503T - 0.0001559T^2 - 0.00000048T^3 $ <meananom>
 
 Next, the eccentricity of the Earth's orbit is given in @eccearth. $ e_earth &= 0.016708617 - 0.000042037T - 0.0000001236T^2 $ <eccearth>
 
-The Sun's equation of centre is shown in @eoc. $ C &= (1.914602 - 0.004817T - 0.000014T^2)sin(M_dot.circle) \ & + (0.019993 - 0.000101T)sin(2M_dot.circle) \ & + 0.000289sin(3M_dot.circle) $ <eoc>
+The Sun's equation of centre is shown in @eoc. $ C &= (1.914602 - 0.004817T - 0.000014T^2)sin(M_dot.o) \ & + (0.019993 - 0.000101T)sin(2M_dot.o) \ & + 0.000289sin(3M_dot.o) $ <eoc>
 
 Then, the true longitude $nu_sun$ and true anomaly $theta_sun$ are calculated in @truelong and @trueanom respectively.
 $ nu_sun &= L_sun + C $ <truelong>
@@ -103,7 +103,7 @@ The obliquity of the ecliptic is calculated in @obliquity.
 $ epsilon.alt &= 29.4022 - (46.8150T - 0.00059T^2 + 0.001813T^3)/3600 $ <obliquity>
 
 The position of the Sun is finally calculated in @sunpos.
-$ arrow(r)_sun = R_sun vec(cos(nu_sun) \ sin(nu_sun)cos(epsilon.alt) \ sin(nu_sun)sin(epsilon.alt))  $ <sunpos>
+$ arrow(r)_sun = R_sun vec(cos(nu_sun), sin(nu_sun)cos(epsilon.alt), sin(nu_sun)sin(epsilon.alt))  $ <sunpos>
 
 The unit vector pointing towards the Sun is then compared with the satellite's position vector to calculate whether the satellite is in the Earth's shadow.
 To determine whether a satellite is in shadow, the procedure shown in @shadow and @noshadow is followed. 
@@ -210,7 +210,7 @@ This model assumes that the sun is a point-source, the atmosphere of the Earth i
 
 The force due to #a[SRP] is defined in @solar for a solar sail @Heaton2015AnModel. Since the angle of the sail, $alpha$, is assumed to be either #num[0] or #num[90]#math.degree, the force will either be the pure normal component, or #num[0], due to the sine and cosine terms. This is shown in @condition.
 
-$ F_gamma = cases((F_gamma)_n "if" alpha = 0 \ 0 "if" alpha=90degree) $ <condition>
+$ F_gamma = cases((F_gamma)_n "if" alpha = 0 , 0 "if" alpha=90degree) $ <condition>
 
 === Solar Gravity
 

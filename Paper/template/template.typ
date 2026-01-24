@@ -4,10 +4,6 @@
 #import "@preview/wordometer:0.1.4": word-count, total-words
 #import "@preview/fancy-units:0.1.1": num, unit, qty
 
-// The project function defines how your document looks.
-// It takes your content and some metadata and formats it.
-// Go ahead and customize it to your liking!
-
 #let project(
   title: "",
   abstract: [],
@@ -21,8 +17,8 @@
   course: [],
   body,
 ) = {
-  let earth = plus.circle
-  let sun = dot.circle
+  let earth = plus.o
+  let sun = dot.o
   let moon = circle
   // Set the document's basic properties.
   set document(author: author, title: title)
@@ -30,7 +26,7 @@
     margin: (inside: 40mm, outside: 25mm, top: 20mm, bottom: 20mm),
     number-align: right,
   )
-  set text(font: "Nebula Sans", lang: "en", 12pt, weight: "medium")
+  set text(font: "Noto Sans", lang: "en", 12pt, weight: "medium")
   set heading(numbering: "1.1.")
   set math.equation(numbering: "(1)")
   show math.equation: set text(font: "Noto Sans Math")
@@ -201,8 +197,8 @@ table(columns: 2, stroke: none, rows: 1.35em,
   table.cell(colspan: 2, [*Subscripts*]),
   [$f$],[Front],
   [$b$],[Back],
-  [$dot.circle$],[Sun],
-  [$plus.circle$],[Earth],
+  [$dot.o$],[Sun],
+  [$plus.o$],[Earth],
   [$circle$],[Moon],
   [$s$],[Satellite],
   [$gamma$],[#s[SRP]],
